@@ -17,16 +17,21 @@ history are treated as first-class concerns.
 
 ## Status
 
-**Phase 1 (calculation engine) is complete** — all engines are implemented and
-unit-tested (47 tests passing). Phase 2 (hub pages and UI) is not yet built.
+**Phase 1 (engine) and Phase 2 (hub pages + UI) are both complete.** The
+calculation engine has 47 passing unit tests, and all three hubs render their
+modes through a single config-driven form/results/chart pipeline.
 
 ## Getting started
 
 ```bash
 npm install
 npm test        # run the engine test suite (Vitest)
-npm run dev     # start the Next.js dev server (UI is Phase 2)
+npm run dev     # start the dev server → http://localhost:3000
+npm run build   # production build
 ```
+
+Visit `/loans`, `/investments`, or `/returns`. Each hub reads its active mode
+from a `?mode=` query param (e.g. `/loans?mode=apr`).
 
 ## Calculation engine
 
@@ -56,20 +61,33 @@ npm test
 ```
 src/
   lib/
-    engines/          # calculation engine + tests (Phase 1 — done)
-    modeConfig/       # per-hub field configs (Phase 2)
-  components/         # ModeSwitcher, CalculatorForm, ResultsPanel, ScheduleChart (Phase 2)
+    engines/          # calculation engine + tests
+    modeConfig/       # per-hub mode configs (types, loan/investment/returns, registry)
+    validation.ts     # plain-code input validation
+    format.ts         # currency / percent display helpers
+  components/         # ModeSwitcher, CalculatorForm, ResultsPanel, ScheduleChart, HubClient
   app/
-    loans/            # /loans hub (Phase 2)
-    investments/      # /investments hub (Phase 2)
-    returns/          # /returns hub (Phase 2)
+    loans/            # /loans hub
+    investments/      # /investments hub
+    returns/          # /returns hub
 ```
+
+## UI architecture
+
+Each hub page is a thin **server** component that reads `?mode=` and hands the
+hub key to `HubClient`, a **client** component that loads that hub's config
+array from the registry and drives everything: the `ModeSwitcher` (mirrors the
+active mode to the URL), the config-driven `CalculatorForm` (scalar fields plus
+repeatable cash-flow / series editors), live validation, the `ResultsPanel`
+(generic result cards, or an inline message on validation failure / solver
+non-convergence), and the `ScheduleChart` (Recharts, keyed off `chartType`).
+Adding a mode is a config entry — no new components.
+
+The full `CalculationResult` (inputs + structured output) is held in page state,
+shaped for the future advisory layer described below.
 
 ## Roadmap
 
-- **Phase 2 — Hub pages & UI.** Config-driven `CalculatorForm` / `ResultsPanel`
-  rendered generically from per-hub mode configs, a query-param mode switcher,
-  Recharts visualizations, and a plain-code validation layer.
 - **AI advisory layer (future).** A conversational advisor that explains and
   contextualizes results, **grounded in the calculator's own structured JSON
   output** (inputs + outputs + any schedule/cash-flow arrays) so its guidance is

@@ -5,7 +5,11 @@
       "Read(//usr/local/bin/**)",
       "Read(//opt/homebrew/bin/**)",
       "Read(//Users/dakshagarwal/**)",
-      "Bash(curl -sI --max-time 10 https://nodejs.org/dist/v22.14.0/)"
+      "Bash(curl -sI --max-time 10 https://nodejs.org/dist/v22.14.0/)",
+      "Bash(cat)",
+      "Bash(chmod +x /Users/dakshagarwal/Downloads/Cal/.claude/dev-server.sh)",
+      "mcp__claude-in-chrome__navigate",
+      "mcp__claude-in-chrome__tabs_context_mcp"
     ]
   }
 }
