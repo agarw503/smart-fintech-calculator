@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "Read(//usr/local/bin/**)",
+      "Read(//opt/homebrew/bin/**)",
+      "Read(//Users/dakshagarwal/**)",
+      "Bash(curl -sI --max-time 10 https://nodejs.org/dist/v22.14.0/)"
+    ]
+  }
+}
