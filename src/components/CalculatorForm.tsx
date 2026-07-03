@@ -94,8 +94,9 @@ function Field({
     );
   }
 
-  // Scalar numeric field.
-  const scalar = typeof value === 'number' ? value : '';
+  // Scalar numeric field. A cleared input is stored as NaN so validation can
+  // flag it, but NaN must not reach the controlled <input value> — show ''.
+  const scalar = typeof value === 'number' && Number.isFinite(value) ? value : '';
   return (
     <div>
       {label}
