@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smart Fintech Calculator
 
-## Getting Started
+A fintech calculator web app with three hub pages — **Loans**, **Investments**,
+and **Returns** — each offering multiple calculation modes through a mode
+switcher, backed by a shared, fully-tested calculation engine.
 
-First, run the development server:
+This is a portfolio project: code quality, test coverage, and a clean commit
+history are treated as first-class concerns.
+
+## Tech stack
+
+- **Next.js** (App Router) + **React** + **TypeScript**
+- **Tailwind CSS** for styling
+- **Recharts** for charts
+- **Vitest** for unit tests on the calculation engine
+- Deploy target: **Vercel**
+
+## Status
+
+**Phase 1 (calculation engine) is complete** — all engines are implemented and
+unit-tested (47 tests passing). Phase 2 (hub pages and UI) is not yet built.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm test        # run the engine test suite (Vitest)
+npm run dev     # start the Next.js dev server (UI is Phase 2)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Calculation engine
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All financial math lives in `src/lib/engines/`, framework-free and independently
+testable:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Module | Responsibilities |
+| --- | --- |
+| `newtonRaphson.ts` | Generic Newton-Raphson root finder (numeric-derivative fallback). Returns `{ rate, converged, iterations }`; never throws on non-convergence. |
+| `loanEngine.ts` | EMI, amortization schedule, mortgage payment, down-payment math (forward + reverse LTV), effective APR (solved via Newton-Raphson). |
+| `tvmEngine.ts` | SIP future value (closed-form + step-up loop), FD maturity, compound/simple interest, and a general `solveTVM` master solver. |
+| `returnsEngine.ts` | XIRR (dated irregular flows), IRR (evenly spaced), ROI, average return (arithmetic mean vs CAGR). |
 
-## Learn More
+Each module has a co-located `*.test.ts` verifying results against known
+references, checking internal consistency (e.g. amortization principal sums to
+the loan amount, `solveTVM` round-trips PV↔FV), and confirming pathological
+inputs return `converged: false` rather than crashing.
 
-To learn more about Next.js, take a look at the following resources:
+Run the suite:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```
+src/
+  lib/
+    engines/          # calculation engine + tests (Phase 1 — done)
+    modeConfig/       # per-hub field configs (Phase 2)
+  components/         # ModeSwitcher, CalculatorForm, ResultsPanel, ScheduleChart (Phase 2)
+  app/
+    loans/            # /loans hub (Phase 2)
+    investments/      # /investments hub (Phase 2)
+    returns/          # /returns hub (Phase 2)
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Roadmap
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Phase 2 — Hub pages & UI.** Config-driven `CalculatorForm` / `ResultsPanel`
+  rendered generically from per-hub mode configs, a query-param mode switcher,
+  Recharts visualizations, and a plain-code validation layer.
+- **AI advisory layer (future).** A conversational advisor that explains and
+  contextualizes results, **grounded in the calculator's own structured JSON
+  output** (inputs + outputs + any schedule/cash-flow arrays) so its guidance is
+  always tied to a real calculation rather than free-form generation. The
+  calculation-result object produced on each hub page is intentionally kept
+  well-structured to make this integration straightforward. *No code for this
+  layer exists yet — it is a planned addition only.*
